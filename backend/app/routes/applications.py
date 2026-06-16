@@ -25,17 +25,6 @@ class ApplicationUpdate(BaseModel):
     notes: Optional[str] = None
 
 
-class ApplicationResponse(BaseModel):
-    id: str
-    user_id: str
-    company: str
-    position: str
-    status: str
-    application_date: Optional[str] = None
-    notes: Optional[str] = None
-    created_at: str
-    updated_at: str
-
 router = APIRouter()
 
 
@@ -53,7 +42,7 @@ async def get_user_id(authorization: Optional[str] = Header(None)) -> str:
         )
     payload = verify_jwt(token)
     if "sub" not in payload:
-        raise HTTPException(status_code=401, detail="Invalid token payload")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token payload")
     return payload["sub"]
 
 

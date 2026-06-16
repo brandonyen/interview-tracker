@@ -18,11 +18,6 @@ export const getApplications = async (): Promise<Application[]> => {
   return data;
 };
 
-export const getApplication = async (id: string): Promise<Application> => {
-  const { data } = await api.get<Application>(`/applications/${id}`);
-  return data;
-};
-
 export const createApplication = async (appData: Partial<Application>): Promise<Application> => {
   const { data } = await api.post<Application>('/applications', appData);
   return data;

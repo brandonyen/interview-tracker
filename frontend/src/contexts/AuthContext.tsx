@@ -21,6 +21,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setUser(session?.user ?? null);
+    }).catch(() => {
+      // session fetch failed — stay unauthenticated
+    }).finally(() => {
       setLoading(false);
     });
 

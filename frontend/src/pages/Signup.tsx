@@ -1,6 +1,7 @@
-import { Card, Form, Input, Button, Typography, message } from 'antd';
-import { Link, useNavigate } from 'react-router-dom';
+import { Form, Input, Button, message } from 'antd';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { AuthLayout } from '../components/AuthLayout';
 
 export function Signup() {
   const { signUp } = useAuth();
@@ -21,28 +22,23 @@ export function Signup() {
   };
 
   return (
-    <div className="auth-container">
-      <Card className="auth-card" title="Sign Up">
-        <Form layout="vertical" onFinish={onFinish}>
-          <Form.Item name="email" label="Email" rules={[{ required: true, type: 'email' }]}>
-            <Input />
-          </Form.Item>
-          <Form.Item name="password" label="Password" rules={[{ required: true, min: 6 }]}>
-            <Input.Password />
-          </Form.Item>
-          <Form.Item name="confirm" label="Confirm Password" rules={[{ required: true }]}>
-            <Input.Password />
-          </Form.Item>
-          <Form.Item>
-            <Button type="primary" htmlType="submit" block>
-              Sign Up
-            </Button>
-          </Form.Item>
-        </Form>
-        <Typography.Text>
-          Already have an account? <Link to="/login">Login</Link>
-        </Typography.Text>
-      </Card>
-    </div>
+    <AuthLayout title="Sign Up" linkText="Already have an account?" linkTo="/login">
+      <Form layout="vertical" onFinish={onFinish}>
+        <Form.Item name="email" label="Email" rules={[{ required: true, type: 'email' }]}>
+          <Input />
+        </Form.Item>
+        <Form.Item name="password" label="Password" rules={[{ required: true, min: 6 }]}>
+          <Input.Password />
+        </Form.Item>
+        <Form.Item name="confirm" label="Confirm Password" rules={[{ required: true }]}>
+          <Input.Password />
+        </Form.Item>
+        <Form.Item>
+          <Button type="primary" htmlType="submit" block>
+            Sign Up
+          </Button>
+        </Form.Item>
+      </Form>
+    </AuthLayout>
   );
 }

@@ -20,20 +20,19 @@ export function Applications() {
   const [search, setSearch] = useState('');
   const [form] = Form.useForm();
 
-  const fetchApplications = async () => {
-    setLoading(true);
-    try {
-      const data = await getApplications();
-      setApplications(data);
-    } catch {
-      message.error('Failed to fetch applications');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    fetchApplications();
+    const fetch = async () => {
+      setLoading(true);
+      try {
+        const data = await getApplications();
+        setApplications(data);
+      } catch {
+        message.error('Failed to fetch applications');
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetch();
   }, []);
 
   const openCreateModal = () => {
@@ -55,7 +54,7 @@ export function Applications() {
     try {
       await deleteApplication(id);
       message.success('Application deleted');
-      fetchApplications();
+      setApplications(prev => prev.filter(a => a.id !== id));
     } catch {
       message.error('Failed to delete application');
     }
@@ -76,7 +75,8 @@ export function Applications() {
         message.success('Application created');
       }
       setModalOpen(false);
-      fetchApplications();
+      const data = await getApplications();
+      setApplications(data);
     } catch {
       message.error('Failed to save application');
     }
