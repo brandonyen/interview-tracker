@@ -36,7 +36,7 @@ npm run lint                               # eslint .
 - **Pydantic models** for request bodies; call `.model_dump()` / `.model_dump(exclude_unset=True)` before passing to services.
 - **Ant Design** for all UI. `ConfigProvider` wraps the app in `App.tsx`.
 - Status colors: `Applied=blue`, `Interviewing=orange`, `Offer=green`, `Rejected=red`.
-- **Auth**: Supabase Auth stores session JWT. Frontend reads it from `localStorage('access_token')` and attaches via Axios interceptor (`services/api.ts`). Backend validates JWT via `python-jose` (HS256, `SUPABASE_JWT_SECRET`).
+- **Auth**: Supabase Auth stores session JWT. Frontend reads it from the Supabase session via `AuthContext` (mirrored to the Axios interceptor in `services/api.ts`). Backend verifies JWTs via `PyJWT` with RS256 using the Supabase JWKS endpoint (`{SUPABASE_URL}/auth/v1/.well-known/jwks.json`).
 
 ## Key dependencies
 
@@ -44,7 +44,7 @@ npm run lint                               # eslint .
 |-------|---------|-------|
 | Backend | httpx | Async HTTP client, shared singleton via `get_client()` |
 | Backend | pydantic-settings | `Settings` reads `.env` file |
-| Backend | python-jose[cryptography] | JWT decode (HS256) |
+| Backend | PyJWT[cryptography] | JWT decode via JWKS (RS256) |
 | Frontend | @supabase/supabase-js | Auth client (publishable key only) |
 | Frontend | axios | API calls with JWT interceptor |
 | Frontend | dayjs | Date handling (antd DatePicker) |
@@ -52,7 +52,7 @@ npm run lint                               # eslint .
 ## Env vars
 
 ```
-Backend (via .env):  SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_JWT_SECRET
+Backend (via .env):  SUPABASE_URL, SUPABASE_SECRET_KEY, CORS_ORIGINS
 Frontend (via .env): VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, VITE_API_URL
 ```
 
