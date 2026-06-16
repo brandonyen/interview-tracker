@@ -1,4 +1,5 @@
 import { Form, Input, Button, message } from 'antd';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { AuthLayout } from '../components/AuthLayout';
@@ -6,15 +7,14 @@ import { AuthLayout } from '../components/AuthLayout';
 export function Signup() {
   const { signUp } = useAuth();
   const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
 
-  const onFinish = async (values: { email: string; password: string; confirm: string }) => {
-    if (values.password !== values.confirm) {
-      message.error('Passwords do not match');
-      return;
-    }
+  const onFinish = async (values: { email: string; password: string }) => {
+    setLoading(true);
     const result = await signUp(values.email, values.password);
+    setLoading(false);
     if (result?.error) {
-      message.error('Sign up failed');
+      message.error(result.error instanceof Error ? result.error.message : 'Sign up failed');
     } else {
       message.success('Account created! Please check your email to confirm.');
       navigate('/login');
@@ -30,11 +30,19 @@ export function Signup() {
         <Form.Item name="password" label="Password" rules={[{ required: true, min: 6 }]}>
           <Input.Password />
         </Form.Item>
-        <Form.Item name="confirm" label="Confirm Password" rules={[{ required: true }]}>
+        <Form.Item name="confirm" label="Confirm Password" rules={[
+          { required: true },
+          ({ getFieldValue }) => ({
+            validator(_, value) {
+              if (!value || getFieldValue('password') === value) return Promise.resolve();
+              return Promise.reject(new Error('Passwords do not match'));
+            },
+          }),
+        ]} dependencies={['password']}>
           <Input.Password />
         </Form.Item>
         <Form.Item>
-          <Button type="primary" htmlType="submit" block>
+          <Button type="primary" htmlType="submit" block loading={loading}>
             Sign Up
           </Button>
         </Form.Item>
