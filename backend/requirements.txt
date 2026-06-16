@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+python-jose[cryptography]
+httpx
+pydantic
+pydantic-settings
+python-dotenv
+pytest
+pytest-asyncio
