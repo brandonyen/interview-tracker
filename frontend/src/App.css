@@ -1,0 +1,4 @@
+body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+.auth-container { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: #f0f2f5; }
+.auth-card { width: 400px; }
+.page-container { padding: 24px; }
