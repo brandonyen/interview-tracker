@@ -5,7 +5,7 @@ CREATE TABLE applications (
   user_id uuid NOT NULL,
   company text NOT NULL,
   position text NOT NULL,
-  status text NOT NULL,
+  status text NOT NULL CHECK (status IN ('Applied', 'Interviewing', 'Offer', 'Rejected')),
   application_date date,
   notes text,
   created_at timestamp DEFAULT now(),
