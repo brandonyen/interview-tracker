@@ -1,3 +1,4 @@
+import asyncio
 from typing import Any, Optional
 
 import httpx
@@ -14,16 +15,16 @@ HEADERS = {
 _client: Optional[httpx.AsyncClient] = None
 
 
+_client_lock = asyncio.Lock()
+
+
 async def get_client() -> httpx.AsyncClient:
     global _client
     if _client is None:
-        _client = httpx.AsyncClient()
+        async with _client_lock:
+            if _client is None:
+                _client = httpx.AsyncClient()
     return _client
-
-
-def _raise_if_not_found(resp: httpx.Response) -> None:
-    if resp.status_code == 404:
-        raise httpx.HTTPStatusError("Not found", request=resp.request, response=resp)
 
 
 async def list_applications(user_id: str) -> list[dict[str, Any]]:
@@ -47,7 +48,7 @@ async def get_application(app_id: str, user_id: str) -> dict[str, Any]:
     resp.raise_for_status()
     rows = resp.json()
     if not rows:
-        _raise_if_not_found(resp)
+        raise httpx.HTTPStatusError("Not found", request=resp.request, response=httpx.Response(404))
     return rows[0]
 
 
@@ -78,7 +79,7 @@ async def update_application(
     resp.raise_for_status()
     rows = resp.json()
     if not rows:
-        _raise_if_not_found(resp)
+        raise httpx.HTTPStatusError("Not found", request=resp.request, response=httpx.Response(404))
     return rows[0]
 
 
@@ -89,7 +90,8 @@ async def delete_application(app_id: str, user_id: str) -> None:
         headers=HEADERS,
         params={"id": f"eq.{app_id}", "user_id": f"eq.{user_id}"},
     )
-    if resp.status_code == 404:
-        _raise_if_not_found(resp)
     resp.raise_for_status()
+    rows = resp.json()
+    if not rows:
+        raise httpx.HTTPStatusError("Not found", request=resp.request, response=httpx.Response(404))
 
