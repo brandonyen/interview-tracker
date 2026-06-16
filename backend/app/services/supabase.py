@@ -7,8 +7,8 @@ from app.core.config import settings
 
 BASE_URL = f"{settings.supabase_url}/rest/v1"
 HEADERS = {
-    "apikey": settings.supabase_service_role_key,
-    "Authorization": f"Bearer {settings.supabase_service_role_key}",
+    "apikey": settings.supabase_secret_key,
+    "Authorization": f"Bearer {settings.supabase_secret_key}",
     "Prefer": "return=representation",
 }
 
